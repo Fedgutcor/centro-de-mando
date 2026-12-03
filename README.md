@@ -56,8 +56,15 @@ queda disponible dentro de las sesiones de Claude Code.
 
 ```bash
 git clone https://github.com/Fedgutcor/centro-de-mando
-cd centro-de-mando && python3 -m pip install -e .   # deja el comando `cm` instalado
+cd centro-de-mando
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -e .                 # deja el comando `cm` instalado en el entorno
 ```
+
+Cada terminal nueva necesita el entorno activado. Linux y el Python de Homebrew no dejan
+instalar paquetes en el Python del sistema (`externally-managed-environment`): por eso va
+en `.venv`.
 
 Copia `AGENTS.md` a la raíz de tu proyecto. Ahí se le pide al agente correr `cm brief`
 al empezar.

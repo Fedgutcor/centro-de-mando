@@ -163,6 +163,32 @@ class TestElenco(unittest.TestCase):
         self.assertEqual(con_canon, [])
 
 
+class TestDocsInstalacion(unittest.TestCase):
+    """El primer comando del taller no puede fallar (2026-12-03): en Linux y con el Python
+    de Homebrew, `pip install` fuera de un entorno virtual se rechaza (PEP 668,
+    «externally-managed-environment»). Medido en Linux Mint con Python 3.12."""
+
+    DOCS = ("README.md", "taller/README.md")
+
+    def test_todo_pip_install_va_dentro_de_un_entorno_virtual(self):
+        for doc in self.DOCS:
+            texto = (RAIZ / doc).read_text(encoding="utf-8")
+            if "pip install" not in texto:
+                continue
+            venv = texto.find("python3 -m venv .venv")
+            self.assertGreaterEqual(venv, 0, f"{doc}: falta crear el entorno virtual")
+            self.assertLess(venv, texto.find("pip install"), f"{doc}: pip install antes del entorno virtual")
+            self.assertNotIn("python3 -m pip install", texto, f"{doc}: pip del sistema, no del entorno")
+
+    def test_explica_como_activarlo_en_windows_y_en_otra_terminal(self):
+        for doc in self.DOCS:
+            texto = (RAIZ / doc).read_text(encoding="utf-8")
+            if "pip install" not in texto:
+                continue
+            self.assertIn(r".venv\Scripts\activate", texto, doc)
+            self.assertIn("source .venv/bin/activate", texto, doc)
+
+
 class TestCli(ConProyecto):
     def test_tarea_y_brief_por_la_linea_de_comandos(self):
         codigo, _ = self.cli("tarea", "agregar", "Probar el login", "--prioridad", "alta")

@@ -12,11 +12,20 @@ trabaja con pruebas, deja memoria escrita y te avisa en otra pantalla cuando te 
 ```bash
 git clone https://github.com/Fedgutcor/centro-de-mando
 cd centro-de-mando
-python3 -m pip install -e .
+python3 -m venv .venv
+source .venv/bin/activate                      # Windows: .venv\Scripts\activate
+pip install -e .
 python3 -m unittest discover -s tests -t .     # deben pasar todas
+cm --version
 ```
 
 Si alguna prueba falla, avisa antes de seguir: es más fácil arreglarlo ahora.
+
+**Por qué el entorno virtual:** Linux y el Python de Homebrew no dejan instalar paquetes
+en el Python del sistema (el error dice `externally-managed-environment`). El entorno
+`.venv` es una carpeta solo para este proyecto. Cada terminal nueva lo necesita activado
+otra vez: `source .venv/bin/activate` (en Windows, `.venv\Scripts\activate`). Si `cm`
+"no existe", casi siempre es eso.
 
 ---
 
@@ -24,12 +33,13 @@ Si alguna prueba falla, avisa antes de seguir: es más fácil arreglarlo ahora.
 
 **Idea:** un agente empieza cada sesión de cero. Si no le das el estado, lo adivina.
 
-1. Crea un proyecto de práctica: `mkdir tienda && cd tienda && git init`.
+1. Crea un proyecto de práctica al lado del repositorio, no adentro:
+   `cd .. && mkdir tienda && cd tienda && git init`.
 2. Abre tu agente ahí y pídele: "¿Qué estábamos haciendo en este proyecto?". Anota
    qué responde.
 3. Ahora: `cm iniciar`, agrega dos tareas con `cm tarea agregar` y una decisión con
    `cm anotar ... --tipo decision`.
-4. Copia `AGENTS.md` del repositorio a `tienda/`.
+4. Copia `AGENTS.md` del repositorio a `tienda/`: `cp ../centro-de-mando/AGENTS.md .`
 5. Abre una sesión nueva y repite la pregunta.
 
 **Cómo sabes que funcionó (Colibrí):** la segunda respuesta nombra tus tareas reales.
@@ -88,8 +98,8 @@ sin que nadie se lo pida en cada mensaje.
 
 1. En Claude Code, instala el plugin (ver el README). Con otro agente, lee
    `hooks/hooks.json` y busca cómo se configuran hooks en el tuyo.
-2. En una terminal aparte: `cm panel`. Abre la dirección que imprime en tu celular
-   (misma Wi-Fi).
+2. En una terminal aparte, activa el entorno y corre `cm panel`. Abre la dirección que
+   imprime en tu celular (misma Wi-Fi).
 3. Abre dos sesiones del agente en `tienda/` y dale una tarea larga a cada una.
 4. Mira el panel: cuando una termine su turno, sube a la cabeza y se resalta.
 5. Lee `centro/aviso.py` y responde: ¿qué datos salen de tu computador y cuáles no?
