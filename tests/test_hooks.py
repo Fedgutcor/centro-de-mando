@@ -143,11 +143,12 @@ class HooksComoClaudeCode(unittest.TestCase):
         falsos = Path(self._tmp.name) / "falsos"
         falsos.mkdir()
         real = sys.executable.replace("\\", "/") if ES_WINDOWS else sys.executable
-        (falsos / "python3").write_text(
-            "#!/bin/sh\n"
-            "echo 'Python was not found; run without arguments to install from the Microsoft Store' >&2\n"
-            "exit 49\n", encoding="utf-8", newline="\n")
-        (falsos / "python").write_text(f'#!/bin/sh\nexec "{real}" "$@"\n', encoding="utf-8", newline="\n")
+        # Bytes y no write_text(newline=...), que no existe en Python 3.9: sin CRLF en Windows.
+        (falsos / "python3").write_bytes(
+            b"#!/bin/sh\n"
+            b"echo 'Python was not found; run without arguments to install from the Microsoft Store' >&2\n"
+            b"exit 49\n")
+        (falsos / "python").write_bytes(f'#!/bin/sh\nexec "{real}" "$@"\n'.encode("utf-8"))
         for f in falsos.iterdir():
             f.chmod(0o755)
         env = dict(self.env, PATH=str(falsos) + os.pathsep + self.env.get("PATH", ""))
