@@ -190,6 +190,24 @@ class TestDocsInstalacion(unittest.TestCase):
             self.assertIn("source .venv/bin/activate", texto, doc)
 
 
+class TestTallerSkillPropia(unittest.TestCase):
+    """Nivel 5 (2026-12-03): una skill escrita en `skills/<nombre>/` del proyecto del
+    estudiante NO se carga en Claude Code; la de `.claude/skills/<nombre>/` sí. Medido con
+    `claude -p --plugin-dir` sobre una tienda real: listó demo-cliente-b, no demo-cliente."""
+
+    def nivel_5(self):
+        texto = (RAIZ / "taller" / "README.md").read_text(encoding="utf-8")
+        return texto.split("## Nivel 5", 1)[1].split("\n## ", 1)[0]
+
+    def test_la_skill_del_estudiante_va_donde_el_agente_la_busca(self):
+        nivel = self.nivel_5()
+        self.assertIn(".claude/skills/<nombre>/SKILL.md", nivel)
+        self.assertNotIn("Escribe una skill nueva en `skills/", nivel)
+
+    def test_dice_como_comprobar_que_el_agente_la_ve(self):
+        self.assertIn("qué skills tiene", self.nivel_5())
+
+
 def _bloques_png(ruta):
     datos = ruta.read_bytes()
     assert datos[:8] == b"\x89PNG\r\n\x1a\n", f"{ruta} no es PNG"

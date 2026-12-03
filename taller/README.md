@@ -115,10 +115,17 @@ computador pregunta si Python puede recibir conexiones, di que sí.
 
 ## Nivel 5 · Tu propia skill y el cierre (35 min)
 
-1. Escribe una skill nueva en `skills/<nombre>/SKILL.md` para algo que repites en tu
-   proyecto (por ejemplo, "preparar la demo para el cliente"). Copia la forma de
-   `skills/cierre/SKILL.md`: qué es, pasos, cómo sabes que terminó.
-2. Pruébala con tu agente.
+1. Escribe una skill nueva en `tienda/.claude/skills/<nombre>/SKILL.md` para algo que
+   repites en tu proyecto (por ejemplo, "preparar la demo para el cliente"). Copia la
+   forma de `../centro-de-mando/skills/cierre/SKILL.md`: qué es, pasos, cómo sabes que
+   terminó.
+
+   **Ojo con la carpeta.** Claude Code busca las skills de tu proyecto en
+   `.claude/skills/`. La carpeta `skills/` del centro de mando funciona porque ese
+   repositorio es un plugin; en tu proyecto, el agente no la ve. Con otro agente,
+   busca en su documentación dónde lee las skills.
+2. Abre una sesión nueva y pregúntale al agente qué skills tiene: la tuya tiene que
+   aparecer con su nombre. Después pídele algo que la active.
 3. Cierra con la skill `cierre`: bitácora al día, tarea cerrada, nada sin commit y la
    retro de tres preguntas.
 
