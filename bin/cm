@@ -1,0 +1,10 @@
+#!/bin/sh
+# Ejecuta la línea de comandos del centro de mando sin instalar nada.
+# Funciona desde cualquier carpeta: busca el paquete al lado de este archivo.
+RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
+PY="$(command -v python3 || command -v python)"
+if [ -z "$PY" ]; then
+  echo "cm: no encontré Python (python3 ni python). Instálalo desde https://python.org" >&2
+  exit 1
+fi
+PYTHONPATH="$RAIZ${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" -m centro "$@"

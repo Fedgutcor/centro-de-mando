@@ -1,0 +1,10 @@
+{
+  "name": "centro-de-mando",
+  "version": "0.1.0",
+  "description": "Centro de mando básico para trabajar con agentes de IA: brief al arrancar, tareas, bitácora, el elenco Hormiga/Mapache/Colibrí y un panel para tu celular viejo.",
+  "author": {
+    "name": "Ultragresion"
+  },
+  "license": "MIT",
+  "keywords": ["harness", "taller", "educacion", "espanol", "skills", "hooks", "panel"]
+}

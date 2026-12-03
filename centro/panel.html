@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centro de mando</title>
+<style>
+/* Pensado para pantallas viejas: alto contraste, sin animaciones, sin `gap` en flex
+   (llegó en Chromium 84) y sin unidades nuevas. Abre en un Android de 2013. */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 14px; background: #10151c; color: #f2f2f2;
+  font-family: "Trebuchet MS", Arial, sans-serif; font-size: 18px; line-height: 1.4; }
+h1 { font-size: 22px; margin: 0 0 2px; }
+h2 { font-size: 15px; margin: 22px 0 8px; text-transform: uppercase; letter-spacing: 1px;
+  color: #9fb3c8; border-bottom: 2px solid #2b3a4a; padding-bottom: 4px; }
+.sub { font-size: 13px; color: #9fb3c8; margin: 0; }
+.ventana { border: 3px solid #2b3a4a; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; }
+.ventana .proy { font-size: 20px; font-weight: bold; }
+.ventana .rol { font-size: 14px; color: #c9d6e3; }
+.ventana .edad { float: right; font-size: 13px; color: #9fb3c8; }
+.te_espera { border-color: #f5c542; background: #2a2410; }
+.te_espera .proy { color: #f5c542; }
+.trabajando { border-color: #3fb27f; }
+.fondo { border-color: #5b8def; }
+.cerrada { border-style: dashed; color: #7d8a97; }
+.tarea { padding: 6px 0; border-bottom: 1px solid #2b3a4a; font-size: 16px; }
+.prio { display: inline-block; min-width: 48px; font-size: 12px; text-transform: uppercase; color: #9fb3c8; }
+.prio.alta { color: #ff8a65; }
+.nota { font-size: 14px; color: #c9d6e3; padding: 3px 0; }
+.vacio { color: #7d8a97; font-style: italic; }
+button { font-size: 16px; padding: 10px 14px; margin-top: 8px; background: #2b3a4a; color: #f2f2f2;
+  border: 2px solid #9fb3c8; border-radius: 6px; }
+.pie { margin-top: 24px; font-size: 12px; color: #7d8a97; }
+</style>
+</head>
+<body>
+<h1 id="titulo">Centro de mando</h1>
+<p class="sub" id="sello">conectando…</p>
+
+<h2>Ventanas del agente</h2>
+<div id="ventanas"><p class="vacio">esperando el primer aviso…</p></div>
+<button id="sonido">Sonido al terminar: no</button>
+
+<h2>Tareas abiertas</h2>
+<div id="tareas"><p class="vacio">cargando…</p></div>
+
+<h2>Bitácora</h2>
+<div id="notas"><p class="vacio">cargando…</p></div>
+
+<p class="pie">Sólo muestra estado: tu conversación con el agente no sale de tu computador.
+Hormiga construye · Mapache revisa · Colibrí recibe.</p>
+
+<script>
+/* JavaScript de 2013 a propósito (var, function, XMLHttpRequest): así abre en
+   navegadores viejos. Un test del repositorio lo vigila. */
+var TOKEN = (location.search.match(/[?&]t=([^&]+)/) || [])[1] || '';
+var ROL = {
+  te_espera: 'Te toca a ti: recibe el trabajo como el Colibrí',
+  trabajando: 'La Hormiga está construyendo',
+  fondo: 'Terminó su turno, pero sigue trabajo de fondo',
+  abierta: 'Abierta, sin tarea todavía',
+  cerrada: 'Sesión cerrada'
+};
+var PREVIOS = {};
+var AUDIO = null;
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function hace(s) {
+  if (s < 60) return 'hace ' + s + ' s';
+  if (s < 3600) return 'hace ' + Math.floor(s / 60) + ' min';
+  return 'hace ' + Math.floor(s / 3600) + ' h';
+}
+
+function pitido() {
+  if (!AUDIO) return;
+  try {
+    var o = AUDIO.createOscillator();
+    var g = AUDIO.createGain();
+    o.frequency.value = 880;
+    g.gain.value = 0.15;
+    o.connect(g);
+    g.connect(AUDIO.destination);
+    o.start();
+    o.stop(AUDIO.currentTime + 0.25);
+  } catch (e) { /* sin audio, el panel sigue */ }
+}
+
+function pintar(d) {
+  document.getElementById('titulo').innerHTML = 'Centro de mando · ' + esc(d.proyecto);
+  var f = new Date();
+  document.getElementById('sello').innerHTML = 'actualizado ' + f.getHours() + ':' + ('0' + f.getMinutes()).slice(-2);
+
+  var html = '', sonar = false, actuales = {}, i;
+  for (i = 0; i < d.ventanas.length; i++) {
+    var v = d.ventanas[i];
+    actuales[v.sesion] = v.estado;
+    if (v.estado === 'te_espera' && PREVIOS[v.sesion] && PREVIOS[v.sesion] !== 'te_espera') sonar = true;
+    html += '<div class="ventana ' + esc(v.estado) + '"><span class="edad">' + hace(v.segundos) + '</span>' +
+      '<div class="proy">' + esc(v.proyecto) + '</div>' +
+      '<div class="rol">' + esc(ROL[v.estado] || v.estado) + ' · sesión ' + esc(v.sesion) + '</div></div>';
+  }
+  PREVIOS = actuales;
+  document.getElementById('ventanas').innerHTML = html ||
+    '<p class="vacio">Ninguna ventana avisó todavía. Abre el agente en este proyecto.</p>';
+  if (sonar) pitido();
+
+  html = '';
+  for (i = 0; i < d.tareas.length; i++) {
+    var t = d.tareas[i];
+    html += '<div class="tarea"><span class="prio ' + esc(t.prioridad) + '">' + esc(t.prioridad) +
+      '</span> ' + esc(t.titulo) + '</div>';
+  }
+  document.getElementById('tareas').innerHTML = html || '<p class="vacio">No hay tareas abiertas.</p>';
+
+  html = '';
+  for (i = 0; i < d.notas.length; i++) html += '<div class="nota">' + esc(d.notas[i]) + '</div>';
+  document.getElementById('notas').innerHTML = html || '<p class="vacio">Bitácora vacía.</p>';
+}
+
+function cargar() {
+  var r = new XMLHttpRequest();
+  r.open('GET', '/api/estado?t=' + encodeURIComponent(TOKEN), true);
+  r.onreadystatechange = function () {
+    if (r.readyState !== 4) return;
+    if (r.status === 200) {
+      try { pintar(JSON.parse(r.responseText)); } catch (e) { /* respuesta rara: se reintenta */ }
+    } else {
+      document.getElementById('sello').innerHTML = r.status === 401
+        ? 'Falta el token: abre la dirección completa que imprimió cm panel.'
+        : 'Sin conexión con el panel (' + r.status + '). ¿Sigue corriendo cm panel?';
+    }
+  };
+  r.send();
+}
+
+document.getElementById('sonido').onclick = function () {
+  var b = document.getElementById('sonido');
+  if (AUDIO) { AUDIO = null; b.innerHTML = 'Sonido al terminar: no'; return; }
+  var Ctor = window.AudioContext || window.webkitAudioContext;
+  if (!Ctor) { b.innerHTML = 'Este navegador no tiene audio'; return; }
+  AUDIO = new Ctor();
+  b.innerHTML = 'Sonido al terminar: sí';
+  pitido();
+};
+
+cargar();
+setInterval(cargar, 10000);
+</script>
+</body>
+</html>

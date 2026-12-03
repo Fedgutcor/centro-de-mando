@@ -1,0 +1,13 @@
+{
+  "name": "centro-de-mando",
+  "owner": {
+    "name": "Ultragresion"
+  },
+  "plugins": [
+    {
+      "name": "centro-de-mando",
+      "source": "./",
+      "description": "Centro de mando básico para trabajar con agentes de IA, en español y para talleres."
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+# Taller · Tu propio centro de mando para agentes de IA
+
+**Duración:** 3 horas · **Nivel:** sabes usar la terminal y git básico · **Trae:** tu
+computador con un agente de IA instalado (Claude Code, Codex, Gemini CLI u OpenCode) y,
+si tienes, un celular o tablet vieja.
+
+Al final tendrás un proyecto donde el agente arranca sabiendo qué hay que hacer,
+trabaja con pruebas, deja memoria escrita y te avisa en otra pantalla cuando te toca.
+
+## Antes de empezar (10 min)
+
+```bash
+git clone https://github.com/Fedgutcor/centro-de-mando
+cd centro-de-mando
+python3 -m pip install -e .
+python3 -m unittest discover -s tests -t .     # deben pasar todas
+```
+
+Si alguna prueba falla, avisa antes de seguir: es más fácil arreglarlo ahora.
+
+---
+
+## Nivel 1 · El agente sin memoria (25 min)
+
+**Idea:** un agente empieza cada sesión de cero. Si no le das el estado, lo adivina.
+
+1. Crea un proyecto de práctica: `mkdir tienda && cd tienda && git init`.
+2. Abre tu agente ahí y pídele: "¿Qué estábamos haciendo en este proyecto?". Anota
+   qué responde.
+3. Ahora: `cm iniciar`, agrega dos tareas con `cm tarea agregar` y una decisión con
+   `cm anotar ... --tipo decision`.
+4. Copia `AGENTS.md` del repositorio a `tienda/`.
+5. Abre una sesión nueva y repite la pregunta.
+
+**Cómo sabes que funcionó (Colibrí):** la segunda respuesta nombra tus tareas reales.
+
+**Para pensar:** ¿qué inventó el agente la primera vez? Eso es lo que hace cuando le
+falta contexto.
+
+---
+
+## Nivel 2 · Reglas que se cumplen (30 min)
+
+**Idea:** las reglas buenas son pocas, concretas y explican por qué existen.
+
+1. Lee `AGENTS.md` en voz alta con tu compañero. Para cada regla, respondan: ¿qué error
+   evita?
+2. Agrega **una** regla propia de tu proyecto (por ejemplo: "los precios siempre en
+   pesos, sin decimales").
+3. Pídele al agente algo que choque con esa regla y mira si la respeta.
+
+**Cómo sabes que funcionó:** el agente cita tu regla o actúa según ella sin que se la
+recuerdes.
+
+**Reto:** escribe una regla que el agente NO cumpla. ¿Qué tiene de distinto? (Suele ser
+vaga: "escribe buen código" no se puede comprobar.)
+
+---
+
+## Nivel 3 · El elenco: construir, revisar, recibir (50 min)
+
+**Idea:** el agente que escribe el código no es el mejor juez de su propio código.
+
+Tarea: una función que valide correos para el formulario de la tienda.
+
+1. **Colibrí primero (10 min).** Escribe con tu agente el criterio de terminado:
+   "El Colibrí escribe su correo con mayúsculas y espacios al final, y el formulario lo
+   acepta; escribe `ana@` y le explica qué falta". Usa la skill `colibri-recibe`.
+2. **Hormiga construye (20 min).** Pide al agente que use `hormiga-construye`: la prueba
+   primero. **Exige ver la prueba en rojo** antes del código.
+3. **Mapache revisa (10 min).** Delega en el subagente `mapache` (en Claude Code) o pide una
+   revisión con la skill `mapache-revisa`. Tiene que mostrar la salida de las pruebas y
+   probar dos casos nuevos.
+4. **Colibrí acepta (10 min).** Subagente `colibri` o skill `colibri-recibe`: tabla de
+   criterios con ✓ o ✗.
+
+**Cómo sabes que funcionó:** tienes las tres salidas (rojo, verde y la tabla del Colibrí)
+y al menos un caso que el Mapache encontró y la Hormiga no.
+
+**Para pensar:** ¿en qué momento el agente quiso decir "listo" sin mostrar nada?
+
+---
+
+## Nivel 4 · Tu celular viejo como panel (40 min)
+
+**Idea:** los *hooks* son el sistema nervioso del harness: el agente avisa solo,
+sin que nadie se lo pida en cada mensaje.
+
+1. En Claude Code, instala el plugin (ver el README). Con otro agente, lee
+   `hooks/hooks.json` y busca cómo se configuran hooks en el tuyo.
+2. En una terminal aparte: `cm panel`. Abre la dirección que imprime en tu celular
+   (misma Wi-Fi).
+3. Abre dos sesiones del agente en `tienda/` y dale una tarea larga a cada una.
+4. Mira el panel: cuando una termine su turno, sube a la cabeza y se resalta.
+5. Lee `centro/aviso.py` y responde: ¿qué datos salen de tu computador y cuáles no?
+
+**Cómo sabes que funcionó:** el panel cambió solo a "te toca a ti" sin que tocaras
+nada.
+
+**Si no carga en el celular:** muchas redes de universidad aíslan los dispositivos
+entre sí. Crea un punto de acceso con el celular y conecta el computador a él. Si el
+computador pregunta si Python puede recibir conexiones, di que sí.
+
+---
+
+## Nivel 5 · Tu propia skill y el cierre (35 min)
+
+1. Escribe una skill nueva en `skills/<nombre>/SKILL.md` para algo que repites en tu
+   proyecto (por ejemplo, "preparar la demo para el cliente"). Copia la forma de
+   `skills/cierre/SKILL.md`: qué es, pasos, cómo sabes que terminó.
+2. Pruébala con tu agente.
+3. Cierra con la skill `cierre`: bitácora al día, tarea cerrada, nada sin commit y la
+   retro de tres preguntas.
+
+**Cómo sabes que funcionó:** abre una sesión nueva y pide "retoma donde quedamos". El
+agente arranca desde tu bitácora, no desde cero.
+
+---
+
+## Lo que te llevas
+
+- Un `AGENTS.md` que puedes copiar a cualquier proyecto.
+- Un hábito: prueba primero, evidencia antes de "listo", memoria escrita.
+- Un panel que funciona en hardware que ibas a botar.
