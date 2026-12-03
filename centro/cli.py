@@ -25,6 +25,23 @@ from .aviso import PUERTO_DEFECTO, desde_stdin
 from .brief import armar_brief
 
 
+def _en_utf8() -> None:
+    """Lee y escribe en UTF-8, que es lo que manda y espera Claude Code.
+
+    En una tubería de Windows (así lee Claude Code la salida de un hook), Python usaría la
+    página de códigos del sistema, cp1252: una flecha que un agente escribió en la bitácora
+    tumbaba el brief, y la eñe de una carpeta llegaba al panel como «Ã±». Con la salida
+    redirigida a un StringIO (las pruebas) no hay nada que cambiar.
+    """
+    for flujo in (sys.stdin, sys.stdout, sys.stderr):
+        reconfigurar = getattr(flujo, "reconfigure", None)
+        if reconfigurar is not None:
+            try:
+                reconfigurar(encoding="utf-8")
+            except (ValueError, OSError):  # ya se leyó algo: se deja como está
+                pass
+
+
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="cm", description="Centro de mando básico para trabajar con agentes de IA.")
     p.add_argument("--version", action="version", version=f"cm {__version__}")
@@ -77,6 +94,7 @@ def _verificar(cwd: Path) -> int:
 
 
 def main(argv: Optional[list] = None, cwd: Optional[Path] = None) -> int:
+    _en_utf8()
     cwd = Path(cwd or Path.cwd())
     parser = _parser()
     try:

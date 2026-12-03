@@ -9,13 +9,27 @@ trabaja con pruebas, deja memoria escrita y te avisa en otra pantalla cuando te 
 
 ## Antes de empezar (10 min)
 
+En macOS y Linux:
+
 ```bash
 git clone https://github.com/Fedgutcor/centro-de-mando
 cd centro-de-mando
 python3 -m venv .venv
-source .venv/bin/activate                      # Windows: .venv\Scripts\activate
+source .venv/bin/activate
 pip install -e .
-python3 -m unittest discover -s tests -t .     # deben pasar todas
+python -m unittest discover -s tests -t .      # deben pasar todas
+cm --version
+```
+
+En Windows, en **Git Bash** (viene con [Git for Windows](https://git-scm.com/downloads/win)):
+
+```bash
+git clone https://github.com/Fedgutcor/centro-de-mando
+cd centro-de-mando
+py -m venv .venv                               # si `py` no existe: python -m venv .venv
+source .venv/Scripts/activate
+pip install -e .
+python -m unittest discover -s tests -t .      # deben pasar todas
 cm --version
 ```
 
@@ -24,8 +38,16 @@ Si alguna prueba falla, avisa antes de seguir: es más fácil arreglarlo ahora.
 **Por qué el entorno virtual:** Linux y el Python de Homebrew no dejan instalar paquetes
 en el Python del sistema (el error dice `externally-managed-environment`). El entorno
 `.venv` es una carpeta solo para este proyecto. Cada terminal nueva lo necesita activado
-otra vez: `source .venv/bin/activate` (en Windows, `.venv\Scripts\activate`). Si `cm`
-"no existe", casi siempre es eso.
+otra vez: `source .venv/bin/activate` (en Windows, `source .venv/Scripts/activate`). Si
+`cm` "no existe", casi siempre es eso.
+
+**Por qué Git Bash en Windows:** Claude Code corre los hooks del plugin con Git Bash; si
+no lo encuentra, los corre con PowerShell, y los de este plugin están escritos para Git
+Bash. Y `py` en vez de `python3`, porque en Windows `python3` suele ser un atajo de la
+Microsoft Store que no ejecuta nada. Si prefieres PowerShell para lo demás, el entorno se
+activa con `.venv\Scripts\Activate.ps1`; si responde que la ejecución de scripts está
+deshabilitada, la documentación de Python indica correr una vez
+`Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`.
 
 ---
 

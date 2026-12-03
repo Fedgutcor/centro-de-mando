@@ -186,8 +186,19 @@ class TestDocsInstalacion(unittest.TestCase):
             texto = (RAIZ / doc).read_text(encoding="utf-8")
             if "pip install" not in texto:
                 continue
-            self.assertIn(r".venv\Scripts\activate", texto, doc)
+            self.assertIn("source .venv/Scripts/activate", texto, doc)
             self.assertIn("source .venv/bin/activate", texto, doc)
+
+    def test_windows_tiene_su_propio_bloque(self):
+        """En Windows, `python3` suele ser el atajo de la Microsoft Store, y Claude Code corre
+        los hooks del plugin con Git Bash. El bloque de Windows lo ejecuta la CI tal cual."""
+        for doc in self.DOCS:
+            texto = (RAIZ / doc).read_text(encoding="utf-8")
+            self.assertIn("py -m venv .venv", texto, doc)
+            self.assertIn("Git for Windows", texto, doc)
+            self.assertIn("Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser", texto, doc)
+            # Dentro del entorno virtual, `python` existe en todos los sistemas; `python3`, no.
+            self.assertNotIn("python3 -m unittest", texto, doc)
 
 
 class TestTallerSkillPropia(unittest.TestCase):

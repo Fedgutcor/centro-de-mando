@@ -2,9 +2,20 @@
 # Ejecuta la línea de comandos del centro de mando sin instalar nada.
 # Funciona desde cualquier carpeta: busca el paquete al lado de este archivo.
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
-PY="$(command -v python3 || command -v python)"
+# No basta con que el nombre exista: en Windows, `python3` suele ser el atajo de la
+# Microsoft Store, que está en el PATH pero no ejecuta nada. Se usa el primero que corre.
+# El </dev/null deja intacto el evento que el hook trae por la entrada estándar.
+PY=""
+for candidato in python3 python py; do
+  if command -v "$candidato" >/dev/null 2>&1 &&
+     "$candidato" -c 'import sys; sys.exit(sys.version_info < (3, 9))' </dev/null >/dev/null 2>&1; then
+    PY="$candidato"
+    break
+  fi
+done
 if [ -z "$PY" ]; then
-  echo "cm: no encontré Python (python3 ni python). Instálalo desde https://python.org" >&2
+  echo "cm: no encontré un Python 3.9 o más que funcione (probé python3, python y py)." >&2
+  echo "    Instálalo desde https://python.org" >&2
   exit 1
 fi
 PYTHONPATH="$RAIZ${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" -m centro "$@"

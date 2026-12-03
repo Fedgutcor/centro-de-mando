@@ -57,14 +57,21 @@ queda disponible dentro de las sesiones de Claude Code.
 ```bash
 git clone https://github.com/Fedgutcor/centro-de-mando
 cd centro-de-mando
-python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python3 -m venv .venv            # Windows, en Git Bash: py -m venv .venv
+source .venv/bin/activate        # Windows, en Git Bash: source .venv/Scripts/activate
 pip install -e .                 # deja el comando `cm` instalado en el entorno
 ```
 
 Cada terminal nueva necesita el entorno activado. Linux y el Python de Homebrew no dejan
 instalar paquetes en el Python del sistema (`externally-managed-environment`): por eso va
 en `.venv`.
+
+**En Windows** usa Git Bash, que viene con [Git for Windows](https://git-scm.com/downloads/win):
+Claude Code corre con él los hooks del plugin, y sin él los corre con PowerShell, para el
+que no están escritos. Usa `py` y no `python3`: en Windows, `python3` suele ser un atajo de
+la Microsoft Store que no ejecuta nada. En PowerShell, el entorno se activa con
+`.venv\Scripts\Activate.ps1`; si dice que la ejecución de scripts está deshabilitada, la
+documentación de Python indica `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`.
 
 Copia `AGENTS.md` a la raíz de tu proyecto. Ahí se le pide al agente correr `cm brief`
 al empezar.
