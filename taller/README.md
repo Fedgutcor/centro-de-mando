@@ -132,3 +132,24 @@ agente arranca desde tu bitácora, no desde cero.
 - Un `AGENTS.md` que puedes copiar a cualquier proyecto.
 - Un hábito: prueba primero, evidencia antes de "listo", memoria escrita.
 - Un panel que funciona en hardware que ibas a botar.
+
+---
+
+## Para seguir
+
+Este taller enseña lo básico a propósito. El siguiente paso es
+[Superpowers](https://github.com/obra/superpowers) (licencia MIT), una de las colecciones de
+skills más usadas para trabajar con agentes. Vas a reconocer el método de hoy, más desarrollado:
+pregunta qué quieres antes de construir (`brainstorming`), arma un plan en tareas
+chicas, exige la prueba que falla primero (`test-driven-development`) y busca la causa
+de un error antes de arreglarlo (`systematic-debugging`).
+
+En Claude Code se instala con:
+
+```
+/plugin install superpowers@claude-plugins-official
+```
+
+Funciona también en Codex, Gemini CLI, OpenCode y otros agentes; cada uno tiene sus
+instrucciones en el README del proyecto. Úsalo sobre un proyecto donde ya tengas el
+hábito de la evidencia: ese hábito es lo que lo hace funcionar.

@@ -3,6 +3,9 @@
   "owner": {
     "name": "Ultragresion"
   },
+  "metadata": {
+    "description": "Taller en español para trabajar con agentes de IA: el plugin centro-de-mando."
+  },
   "plugins": [
     {
       "name": "centro-de-mando",

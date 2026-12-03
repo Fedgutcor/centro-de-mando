@@ -8,6 +8,7 @@ que responde el panel.
 import io
 import json
 import re
+import struct
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -187,6 +188,46 @@ class TestDocsInstalacion(unittest.TestCase):
                 continue
             self.assertIn(r".venv\Scripts\activate", texto, doc)
             self.assertIn("source .venv/bin/activate", texto, doc)
+
+
+def _bloques_png(ruta):
+    datos = ruta.read_bytes()
+    assert datos[:8] == b"\x89PNG\r\n\x1a\n", f"{ruta} no es PNG"
+    i, bloques = 8, []
+    while i < len(datos):
+        largo, tipo = struct.unpack(">I4s", datos[i:i + 8])
+        bloques.append(tipo.decode("latin-1"))
+        i += 12 + largo
+    return datos, bloques
+
+
+class TestIcono(unittest.TestCase):
+    """El ícono del plugin lo eligió el director el 2026-12-03 (el trío). El portal de
+    plugins fija el ícono del listado la primera vez: tiene que estar bien de entrada."""
+
+    RUTA = RAIZ / ".claude-plugin" / "icon.png"
+
+    def test_es_un_png_cuadrado_dentro_de_los_limites(self):
+        datos, _ = _bloques_png(self.RUTA)
+        ancho, alto = struct.unpack(">II", datos[16:24])
+        self.assertEqual(ancho, alto, "el ícono tiene que ser cuadrado")
+        self.assertTrue(512 <= ancho <= 2048, f"{ancho} px fuera de 512-2048")
+        self.assertLess(len(datos), 2 * 1024 * 1024, "el ícono pesa 2 MB o más")
+
+
+class TestImagenesSinMetadatos(unittest.TestCase):
+    """Una imagen generada trae el id del trabajo y un manifiesto C2PA, que delatan la
+    cuenta que la generó. El exportador no lee binarios, así que lo vigila esta prueba."""
+
+    DE_IMAGEN = {"IHDR", "PLTE", "tRNS", "IDAT", "IEND", "gAMA", "sRGB", "cHRM", "pHYs", "sBIT", "bKGD"}
+
+    def test_los_png_solo_llevan_bloques_de_imagen(self):
+        pngs = [r for r in RAIZ.rglob("*.png") if not {".git", ".venv", "node_modules"} & set(r.parts)]
+        self.assertTrue(pngs, "no encontré ningún PNG: la prueba no estaría midiendo nada")
+        for ruta in pngs:
+            _, bloques = _bloques_png(ruta)
+            extra = sorted(set(bloques) - self.DE_IMAGEN)
+            self.assertFalse(extra, f"{ruta.relative_to(RAIZ)} lleva metadatos: {extra}")
 
 
 class TestCli(ConProyecto):
